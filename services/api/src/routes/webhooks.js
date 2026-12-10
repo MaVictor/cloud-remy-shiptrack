@@ -61,10 +61,13 @@ router.post('/carriers/:carrier/pod', async (req, res, next) => {
     if (!reference || !photo) return res.status(400).json({ error: 'reference_and_photo_required' });
     if (!orders.get(reference)) return res.status(404).json({ error: 'not_found' });
 
+    if (!/^[A-Za-z0-9_-]+$/.test(req.params.carrier)) return res.status(400).json({ error: 'invalid_carrier' });
+    const safeName = `pod-${String(req.params.carrier).replace(/[^A-Za-z0-9_-]/g, '')}.jpg`;
+
     const dir = attachments.ensureOrderDir(reference);
-    require('fs').copyFileSync(photo.filepath, require('path').join(dir, `pod-${req.params.carrier}.jpg`));
+    require('fs').copyFileSync(photo.filepath, require('path').join(dir, safeName));
     orders.update(reference, { status: 'delivered' });
-    return res.status(201).json({ reference, stored: `pod-${req.params.carrier}.jpg`, bytes: photo.size });
+    return res.status(201).json({ reference, stored: safeName, bytes: photo.size });
   } catch (err) {
     return next(err);
   }
