@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Session token lives in sessionStorage so a refresh keeps you signed in but closing
 // the tab signs you out.
-const TOKEN_KEY = 'shiptrack.token';
+const TOKEN_KEY = __SESSION_STORAGE_NAME__;
 
 export const api = axios.create({ baseURL: '/api', timeout: 15000 });
 
